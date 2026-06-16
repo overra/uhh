@@ -12,7 +12,9 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "doctor": "react-doctor -y ."
+    "doctor": "react-doctor -y .",
+    "doctor:tsrx": "bun scripts/materialize-tsrx-for-doctor.ts --lint",
+    "doctor:all": "bun scripts/doctor-all.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
