@@ -1,4 +1,5 @@
 import { APITester } from "@/components/features/api-tester/APITester.tsrx";
+import { Link } from "@tanstack/react-router";
 import * as stylex from "@stylexjs/stylex";
 import { appStyles } from "./app.stylex";
 import { globalStyles } from "@/styles/global.stylex";
@@ -34,6 +35,14 @@ export function App() @{
         <code {...stylex.props(appStyles.inlineCode)}>src/App.tsrx</code>
         and save to test HMR with TanStack Start
       </p>
+      <nav {...stylex.props(appStyles.demoNav)}>
+        <Link to="/todos" {...stylex.props(appStyles.demoLink)}>
+          Todo list demo
+        </Link>
+        <p {...stylex.props(appStyles.demoHint)}>
+          TanStack Query with optimistic updates
+        </p>
+      </nav>
       <APITester />
     </div>
   </>

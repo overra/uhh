@@ -9,19 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TodosRouteImport } from './routes/todos'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiTodosRouteImport } from './routes/api/todos'
 import { Route as ApiHelloRouteImport } from './routes/api/hello'
+import { Route as ApiTodosIdRouteImport } from './routes/api/todos.$id'
 import { Route as ApiHelloNameRouteImport } from './routes/api/hello.$name'
 
+const TodosRoute = TodosRouteImport.update({
+  id: '/todos',
+  path: '/todos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTodosRoute = ApiTodosRouteImport.update({
+  id: '/api/todos',
+  path: '/api/todos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHelloRoute = ApiHelloRouteImport.update({
   id: '/api/hello',
   path: '/api/hello',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTodosIdRoute = ApiTodosIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiTodosRoute,
 } as any)
 const ApiHelloNameRoute = ApiHelloNameRouteImport.update({
   id: '/$name',
@@ -31,40 +49,84 @@ const ApiHelloNameRoute = ApiHelloNameRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/todos': typeof TodosRoute
   '/api/hello': typeof ApiHelloRouteWithChildren
+  '/api/todos': typeof ApiTodosRouteWithChildren
   '/api/hello/$name': typeof ApiHelloNameRoute
+  '/api/todos/$id': typeof ApiTodosIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/todos': typeof TodosRoute
   '/api/hello': typeof ApiHelloRouteWithChildren
+  '/api/todos': typeof ApiTodosRouteWithChildren
   '/api/hello/$name': typeof ApiHelloNameRoute
+  '/api/todos/$id': typeof ApiTodosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/todos': typeof TodosRoute
   '/api/hello': typeof ApiHelloRouteWithChildren
+  '/api/todos': typeof ApiTodosRouteWithChildren
   '/api/hello/$name': typeof ApiHelloNameRoute
+  '/api/todos/$id': typeof ApiTodosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/hello' | '/api/hello/$name'
+  fullPaths:
+    | '/'
+    | '/todos'
+    | '/api/hello'
+    | '/api/todos'
+    | '/api/hello/$name'
+    | '/api/todos/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/hello' | '/api/hello/$name'
-  id: '__root__' | '/' | '/api/hello' | '/api/hello/$name'
+  to:
+    | '/'
+    | '/todos'
+    | '/api/hello'
+    | '/api/todos'
+    | '/api/hello/$name'
+    | '/api/todos/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/todos'
+    | '/api/hello'
+    | '/api/todos'
+    | '/api/hello/$name'
+    | '/api/todos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  TodosRoute: typeof TodosRoute
   ApiHelloRoute: typeof ApiHelloRouteWithChildren
+  ApiTodosRoute: typeof ApiTodosRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/todos': {
+      id: '/todos'
+      path: '/todos'
+      fullPath: '/todos'
+      preLoaderRoute: typeof TodosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/todos': {
+      id: '/api/todos'
+      path: '/api/todos'
+      fullPath: '/api/todos'
+      preLoaderRoute: typeof ApiTodosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/hello': {
@@ -73,6 +135,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/hello'
       preLoaderRoute: typeof ApiHelloRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/todos/$id': {
+      id: '/api/todos/$id'
+      path: '/$id'
+      fullPath: '/api/todos/$id'
+      preLoaderRoute: typeof ApiTodosIdRouteImport
+      parentRoute: typeof ApiTodosRoute
     }
     '/api/hello/$name': {
       id: '/api/hello/$name'
@@ -96,9 +165,23 @@ const ApiHelloRouteWithChildren = ApiHelloRoute._addFileChildren(
   ApiHelloRouteChildren,
 )
 
+interface ApiTodosRouteChildren {
+  ApiTodosIdRoute: typeof ApiTodosIdRoute
+}
+
+const ApiTodosRouteChildren: ApiTodosRouteChildren = {
+  ApiTodosIdRoute: ApiTodosIdRoute,
+}
+
+const ApiTodosRouteWithChildren = ApiTodosRoute._addFileChildren(
+  ApiTodosRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  TodosRoute: TodosRoute,
   ApiHelloRoute: ApiHelloRouteWithChildren,
+  ApiTodosRoute: ApiTodosRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

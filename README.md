@@ -7,6 +7,7 @@ A full-stack React 19 app on **Bun**, built with an unconventional but cohesive 
 | Runtime / package manager | [Bun](https://bun.sh) |
 | UI syntax | [TSRX](https://tsrx.dev) (`.tsrx` components) |
 | Framework | [TanStack Start](https://tanstack.com/start) (SSR, file routes, API routes) |
+| Server state | [TanStack Query](https://tanstack.com/query) |
 | Styling | [StyleX](https://stylexjs.com) |
 | Primitives | [Base UI](https://base-ui.com) (unstyled, styled with StyleX) |
 | Dev / build | Vite |
@@ -53,9 +54,17 @@ src/
       api-tester/                  # one folder per feature
         APITester.tsrx
         api-tester.stylex.ts
+      todo-list/                   # TanStack Query + optimistic UI demo
+        TodoList.tsrx
+        use-todo-list.ts
+        todo-list.stylex.ts
+  lib/                             # shared client/server helpers (query options, stores)
+    todos.ts
+    todo-store.ts
   routes/                          # TanStack glue (.tsx / .ts only)
     __root.tsx                       # HTML shell, StyleX dev wiring
     index.tsx                        # "/" → imports App
+    todos.tsx                        # "/todos" → TodoList + loader prefetch
     api/                             # server route handlers
   styles/
     tokens.stylex.ts                 # design tokens
@@ -165,9 +174,63 @@ export const Route = createFileRoute("/api/hello")({
 });
 ```
 
-The included **API tester** feature (`APITester.tsrx`) calls `/api/hello` from the browser.
+The included **API tester** feature (`APITester.tsrx`) calls `/api/hello` from the browser with raw `fetch`.
 
-### 5. Base UI + StyleX
+### 5. TanStack Query + optimistic updates
+
+`QueryClient` lives on the router context (`src/router.ts`) via `@tanstack/react-router-ssr-query`. Routes can prefetch in loaders; components use `useQuery` / `useMutation`.
+
+**Router setup:**
+
+```ts
+// src/router.ts
+import { QueryClient } from "@tanstack/react-query";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+
+export function getRouter() {
+  const queryClient = new QueryClient();
+  const router = createRouter({ routeTree, context: { queryClient } });
+  setupRouterSsrQueryIntegration({ router, queryClient });
+  return router;
+}
+```
+
+**Query options + route loader:**
+
+```ts
+// src/lib/todos.ts
+export const todosQueryOptions = () =>
+  queryOptions({ queryKey: ["todos"], queryFn: fetchTodos });
+
+// src/routes/todos.tsx
+export const Route = createFileRoute("/todos")({
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(todosQueryOptions()),
+  component: TodoList,
+});
+```
+
+**Optimistic mutations** live in a plain `.ts` hook (`use-todo-list.ts`) — complex hook logic is easier to typecheck outside `.tsrx`:
+
+```ts
+const addMutation = useMutation({
+  mutationFn: createTodo,
+  onMutate: async (title) => {
+    await queryClient.cancelQueries({ queryKey: todosQueryKey });
+    const previous = queryClient.getQueryData(todosQueryKey);
+    queryClient.setQueryData(todosQueryKey, (old = []) => [...old, optimisticTodo]);
+    return { previous };
+  },
+  onError: (_err, _title, context) => {
+    queryClient.setQueryData(todosQueryKey, context?.previous);
+  },
+  onSettled: () => queryClient.invalidateQueries({ queryKey: todosQueryKey }),
+});
+```
+
+Try it at `/todos` (linked from the home page). API routes `/api/todos` and `/api/todos/$id` use an in-memory store with ~300ms artificial delay so optimistic UI is visible.
+
+### 6. Base UI + StyleX
 
 Base UI ships unstyled primitives. Style each part with StyleX:
 
@@ -196,7 +259,7 @@ Use `aria-label` (or visible labels) on controls — React Doctor flags unlabele
 
 State selectors like `[data-disabled]` and `[data-highlighted]` work in StyleX style objects (see `base-ui.stylex.ts`).
 
-### 6. StyleX in dev (TanStack Start)
+### 7. StyleX in dev (TanStack Start)
 
 TanStack renders HTML from `__root.tsx`, not Vite's `index.html`. Two dev-only hooks are required:
 
@@ -206,7 +269,7 @@ if (import.meta.env.DEV) {
   void import("virtual:stylex:runtime");
 }
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     links: import.meta.env.DEV
       ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }]

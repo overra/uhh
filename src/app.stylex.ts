@@ -70,4 +70,24 @@ export const appStyles = stylex.create({
     fontSize: "0.85em",
     verticalAlign: "middle",
   },
+  demoNav: {
+    marginTop: 24,
+    display: "flex",
+    flexDirection: "column",
+    gap: 8,
+    alignItems: "center",
+  },
+  demoLink: {
+    color: colors.bunCream,
+    fontWeight: 600,
+    textDecoration: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+  demoHint: {
+    margin: 0,
+    color: colors.bunCreamMuted,
+    fontSize: "0.9rem",
+  },
 });
