@@ -1,0 +1,26 @@
+{
+  "name": "bun-react-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "build": "bun run build.ts",
+    "start": "NODE_ENV=production bun src/index.ts",
+    "typecheck": "tsrx-tsc --noEmit"
+  },
+  "dependencies": {
+    "@stylexjs/stylex": "^0.19.0",
+    "@tsrx/react": "^0.2.32",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@stylexjs/unplugin": "^0.19.0",
+    "@tsrx/bun-plugin-react": "^0.1.55",
+    "@tsrx/typescript-plugin": "^0.3.84",
+    "@types/bun": "latest",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  }
+}

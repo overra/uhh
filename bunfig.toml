@@ -1,0 +1,8 @@
+preload = ["./src/tsrx-preload.ts"]
+
+[test]
+preload = ["./src/tsrx-preload.ts"]
+
+[serve.static]
+plugins = ["./src/tsrx-bun-plugin.ts", "./src/stylex-bun-plugin.ts"]
+env = "BUN_PUBLIC_*"

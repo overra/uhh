@@ -1,0 +1,6 @@
+@stylex;
+@import "../.stylex/stylex.css";
+
+body {
+  margin: 0;
+}
