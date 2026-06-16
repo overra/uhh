@@ -17,6 +17,10 @@ bun run build        # production build → .output/
 bun start            # run .output/server/index.mjs
 bun run typecheck    # tsrx-tsc --noEmit (NOT plain tsc)
 bun test             # bun test (preload: src/tsrx-preload.ts)
+bun run lint         # eslint
+bun run lint:fix     # eslint --fix
+bun run format       # prettier --write
+bun run format:check # prettier --check
 ```
 
 ## Project layout
@@ -50,13 +54,13 @@ vite.config.ts                   # plugin order matters (see below)
 
 Feature-first — not atomic design. Base UI is the atom layer; TanStack routes are pages.
 
-| Location | Purpose |
-|----------|---------|
-| `components/ui/` | Reusable styled Base UI pieces. Start as `.stylex.ts`; add `.tsrx` wrappers when logic is needed. |
-| `components/features/<name>/` | Feature UI: co-locate `.tsrx` + `.stylex.ts`. |
-| `App.tsrx` (or future `features/home/`) | Page-level composition of features. |
-| `routes/*.tsx` | Thin route definitions only — `createFileRoute` + import a component. |
-| `styles/` | Tokens and globals only — not feature styles. |
+| Location                                | Purpose                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `components/ui/`                        | Reusable styled Base UI pieces. Start as `.stylex.ts`; add `.tsrx` wrappers when logic is needed. |
+| `components/features/<name>/`           | Feature UI: co-locate `.tsrx` + `.stylex.ts`.                                                     |
+| `App.tsrx` (or future `features/home/`) | Page-level composition of features.                                                               |
+| `routes/*.tsx`                          | Thin route definitions only — `createFileRoute` + import a component.                             |
+| `styles/`                               | Tokens and globals only — not feature styles.                                                     |
 
 When a second feature needs the same styled control, promote it from a feature into `components/ui/`.
 
@@ -81,11 +85,11 @@ export function MyComponent() @{
 
 ### `.tsrx` vs `.tsx`
 
-| Extension | Use for |
-|-----------|---------|
-| `.tsrx` | UI components with TSRX `@{...}` syntax |
+| Extension           | Use for                                                |
+| ------------------- | ------------------------------------------------------ |
+| `.tsrx`             | UI components with TSRX `@{...}` syntax                |
 | `.tsx` in `routes/` | TanStack route modules (codegen requires `.ts`/`.tsx`) |
-| `.ts` | API routes, router factory, utilities |
+| `.ts`               | API routes, router factory, utilities                  |
 
 Route files cannot be `.tsrx` — TanStack Router only discovers `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`. Keep routes thin and import from `.tsrx` components.
 
@@ -139,7 +143,7 @@ plugins: [
   tanstackStart(),
   nitro({ preset: "bun" }),
   viteReact(),
-]
+];
 ```
 
 Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React.
@@ -150,18 +154,25 @@ Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React.
 - Asset types: `src/vite-env.d.ts` declares `*.svg`, `*.tsrx`, and `virtual:stylex:runtime`.
 - Path alias: `@/*` → `./src/*` (works in `.tsrx`/`.tsx`; use **relative imports** in `*.stylex.ts` — StyleX Babel plugin does not resolve aliases).
 
+## Linting and formatting
+
+- **ESLint** flat config in `eslint.config.js` — `typescript-eslint` for `.ts`/`.tsx`, `@tsrx/eslint-plugin` + `@tsrx/eslint-parser` for `.tsrx`.
+- **Prettier** in `prettier.config.js` — `@tsrx/prettier-plugin` required for `.tsrx` files.
+- Core ESLint rules are scoped to `.ts`/`.tsx` only (TSRX AST breaks generic rules like `no-dupe-args`).
+- Generated/ignored: `src/routeTree.gen.ts`, `.output/`, `.stylex/`.
+
 ## Do / Don't
 
-| Do | Don't |
-|----|-------|
-| `bun install`, `bun dev`, `bun run typecheck` | `npm`, `pnpm`, `yarn`, plain `tsc` |
-| Co-locate feature styles with features | Put feature styles in `styles/` |
-| Style with StyleX in `*.stylex.ts` | Add Tailwind, CSS Modules, or large CSS files |
-| Use Base UI + StyleX for UI primitives | Reach for styled libraries (MUI, Radix themes, etc.) |
-| Keep `routes/` thin | Put feature logic in route files |
-| Put routes in `src/routes/` | Create `index.html`, `frontend.tsx`, or `Bun.serve()` app entry |
-| Use `.tsrx` for UI components | Convert TanStack route files to `.tsrx` |
-| Commit source styles and components | Commit `.stylex/`, `.output/`, `node_modules/` |
+| Do                                            | Don't                                                           |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| `bun install`, `bun dev`, `bun run typecheck` | `npm`, `pnpm`, `yarn`, plain `tsc`                              |
+| Co-locate feature styles with features        | Put feature styles in `styles/`                                 |
+| Style with StyleX in `*.stylex.ts`            | Add Tailwind, CSS Modules, or large CSS files                   |
+| Use Base UI + StyleX for UI primitives        | Reach for styled libraries (MUI, Radix themes, etc.)            |
+| Keep `routes/` thin                           | Put feature logic in route files                                |
+| Put routes in `src/routes/`                   | Create `index.html`, `frontend.tsx`, or `Bun.serve()` app entry |
+| Use `.tsrx` for UI components                 | Convert TanStack route files to `.tsrx`                         |
+| Commit source styles and components           | Commit `.stylex/`, `.output/`, `node_modules/`                  |
 
 ## References
 

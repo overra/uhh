@@ -12,11 +12,9 @@ const methods = [
 ] as const;
 
 function ChevronIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-      <path d="M11 10H5l3 3.5zm0-4H5l3-3.5z" />
-    </svg>
-  );
+  return <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M11 10H5l3 3.5zm0-4H5l3-3.5z" />
+  </svg>;
 }
 
 export function APITester() @{
@@ -41,7 +39,10 @@ export function APITester() @{
   };
 
   <div {...stylex.props(apiTesterStyles.root)}>
-    <form {...stylex.props(apiTesterStyles.endpointRow)} onSubmit={testEndpoint}>
+    <form
+      {...stylex.props(apiTesterStyles.endpointRow)}
+      onSubmit={testEndpoint}
+    >
       <Select.Root items={methods} defaultValue="GET" name="method">
         <Select.Trigger
           {...stylex.props(baseUiStyles.selectTrigger)}
@@ -58,22 +59,22 @@ export function APITester() @{
             sideOffset={4}
           >
             <Select.Popup {...stylex.props(baseUiStyles.selectPopup)}>
-              <Select.List {...stylex.props(baseUiStyles.selectList)}>
-                {methods.map(({ label, value }) => (
-                  <Select.Item
-                    key={value}
-                    value={value}
-                    {...stylex.props(baseUiStyles.selectItem)}
+              <Select.List
+                {...stylex.props(baseUiStyles.selectList)}
+              >{methods.map(
+                ({ label, value }) => <Select.Item
+                  key={value}
+                  value={value}
+                  {...stylex.props(baseUiStyles.selectItem)}
+                >
+                  <Select.ItemIndicator
+                    {...stylex.props(baseUiStyles.selectItemIndicator)}
                   >
-                    <Select.ItemIndicator
-                      {...stylex.props(baseUiStyles.selectItemIndicator)}
-                    >
-                      ✓
-                    </Select.ItemIndicator>
-                    <Select.ItemText>{label}</Select.ItemText>
-                  </Select.Item>
-                ))}
-              </Select.List>
+                    ✓
+                  </Select.ItemIndicator>
+                  <Select.ItemText>{label}</Select.ItemText>
+                </Select.Item>,
+              )}</Select.List>
             </Select.Popup>
           </Select.Positioner>
         </Select.Portal>

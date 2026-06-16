@@ -7,7 +7,11 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "bun .output/server/index.mjs",
-    "typecheck": "tsrx-tsc --noEmit"
+    "typecheck": "tsrx-tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -19,8 +23,12 @@
     "react-dom": "^19"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@stylexjs/unplugin": "^0.19.0",
     "@tsrx/bun-plugin-react": "^0.1.55",
+    "@tsrx/eslint-parser": "^0.3.84",
+    "@tsrx/eslint-plugin": "^0.3.84",
+    "@tsrx/prettier-plugin": "^0.3.84",
     "@tsrx/typescript-plugin": "^0.3.84",
     "@tsrx/vite-plugin-react": "^0.0.64",
     "@types/bun": "latest",
@@ -28,8 +36,14 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.0.2",
+    "eslint": "^10.5.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
     "nitro": "^3.0.260610-beta",
+    "prettier": "^3.8.4",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.61.1",
     "vite": "^8.0.16"
   }
 }

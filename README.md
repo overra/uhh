@@ -13,12 +13,14 @@ bun dev          # http://localhost:3000
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `bun dev` | Start Vite dev server |
-| `bun run build` | Production build → `.output/` |
-| `bun start` | Run production server |
-| `bun run typecheck` | Typecheck with `tsrx-tsc` |
+| Command             | Description                   |
+| ------------------- | ----------------------------- |
+| `bun dev`           | Start Vite dev server         |
+| `bun run build`     | Production build → `.output/` |
+| `bun start`         | Run production server         |
+| `bun run typecheck` | Typecheck with `tsrx-tsc`     |
+| `bun run lint`      | ESLint                        |
+| `bun run format:check` | Prettier check             |
 
 ## Project structure
 

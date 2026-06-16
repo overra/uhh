@@ -12,6 +12,7 @@ Read **[AGENTS.md](./AGENTS.md)** before making changes. This repo uses an unusu
 - **Routes**: `src/routes/` (file-based). Root shell: `src/routes/__root.tsx`.
 - **Styles**: StyleX — tokens/globals in `src/styles/`; feature styles co-located in `components/features/`. Base UI part styles in `components/ui/`. Minimal `index.css` only.
 - **StyleX dev gotcha**: `/virtual:stylex.css` must be linked in `__root.tsx` head (dev only).
+- **Lint/format**: `bun run lint`, `bun run format:check` — TSRX plugins required for `.tsrx`.
 
 ## Commands
 

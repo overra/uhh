@@ -25,15 +25,18 @@ export function App() @{
       </div>
 
       <h1 {...stylex.props(appStyles.title)}>
-        Bun + React + TSRX +{" "}
+        Bun + React + TSRX +
+        {" "}
         <span {...stylex.props(appStyles.badge)}>StyleX</span>
       </h1>
       <p>
-        Edit <code {...stylex.props(appStyles.inlineCode)}>src/App.tsrx</code> and save to test HMR with TanStack Start
+        Edit
+        <code {...stylex.props(appStyles.inlineCode)}>src/App.tsrx</code>
+        and save to test HMR with TanStack Start
       </p>
       <APITester />
     </div>
   </>
 }
 
-export default App;
+export default App
