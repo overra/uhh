@@ -21,7 +21,9 @@ bun run lint         # eslint
 bun run lint:fix     # eslint --fix
 bun run format       # prettier --write
 bun run format:check # prettier --check
-bun run doctor       # react-doctor health scan (see doctor.config.ts)
+bun run doctor       # react-doctor health scan (routes + project; see doctor.config.ts)
+bun run doctor:tsrx  # TSRX components only (.tsrx → compile → remap diagnostics)
+bun run doctor:all   # both: TSRX components first, then full project (preferred locally)
 ```
 
 ## Project layout
@@ -165,9 +167,11 @@ Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React.
 
 ## React Doctor
 
-- Run `bun run doctor` for a full health scan; use `bun run doctor -- --verbose --scope changed` before commits.
+- Run `bun run doctor:all` for local/agent scans (TSRX components + full project). Use `bun run doctor` alone to match CI.
+- Run `bun run doctor:tsrx` to scan only `.tsrx` component files.
+- Use `bun run doctor -- --verbose --scope changed` before commits for route-level regressions.
 - Config: `doctor.config.ts` — excludes build output (`.output/`) and tunes dead-code rules for StyleX + TSRX false positives.
-- CI: `.github/workflows/react-doctor.yml` (advisory on PRs and `main` pushes).
+- CI: `.github/workflows/react-doctor.yml` — TSRX component scan (`doctor:tsrx`) then advisory react-doctor action on PRs/`main`.
 - Agent skill: `skills/react-doctor/` (installed via `bunx react-doctor install`).
 
 ## Do / Don't
