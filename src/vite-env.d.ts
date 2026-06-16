@@ -6,3 +6,14 @@ declare module "*.svg" {
 }
 
 declare module "virtual:stylex:runtime";
+
+declare module "*.tsrx" {
+  import type { FC } from "react";
+
+  const Component: FC;
+  export default Component;
+
+  // Named exports used from plain .ts/.tsx files (extend as needed).
+  export const App: FC;
+  export const APITester: FC;
+}

@@ -1,7 +1,7 @@
-import { APITester } from "./APITester.tsrx";
+import { APITester } from "@/components/features/api-tester/APITester.tsrx";
 import * as stylex from "@stylexjs/stylex";
-import { appStyles } from "./styles/app.stylex";
-import { globalStyles } from "./styles/global.stylex";
+import { appStyles } from "./app.stylex";
+import { globalStyles } from "@/styles/global.stylex";
 
 import logo from "./logo.svg";
 import reactLogo from "./react.svg";

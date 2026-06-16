@@ -3,8 +3,8 @@ import { Button } from "@base-ui/react/button";
 import { Input } from "@base-ui/react/input";
 import { Select } from "@base-ui/react/select";
 import * as stylex from "@stylexjs/stylex";
-import { apiTesterStyles } from "./styles/api-tester.stylex";
-import { baseUiStyles } from "./styles/base-ui.stylex";
+import { baseUiStyles } from "@/components/ui/base-ui.stylex";
+import { apiTesterStyles } from "./api-tester.stylex";
 
 const methods = [
   { label: "GET", value: "GET" },

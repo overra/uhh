@@ -10,7 +10,7 @@ Read **[AGENTS.md](./AGENTS.md)** before making changes. This repo uses an unusu
 - **Runtime**: Bun. **Bundler/dev**: Vite + TanStack Start + Nitro (Bun preset). Not `Bun.serve()`.
 - **Components**: `.tsrx` files with `@{...}` blocks (`@tsrx/react`). Typecheck: `bun run typecheck` (`tsrx-tsc`).
 - **Routes**: `src/routes/` (file-based). Root shell: `src/routes/__root.tsx`.
-- **Styles**: StyleX in `src/styles/*.stylex.ts`. Base UI parts get `{...stylex.props(...)}`. Minimal `index.css` only.
+- **Styles**: StyleX — tokens/globals in `src/styles/`; feature styles co-located in `components/features/`. Base UI part styles in `components/ui/`. Minimal `index.css` only.
 - **StyleX dev gotcha**: `/virtual:stylex.css` must be linked in `__root.tsx` head (dev only).
 
 ## Commands

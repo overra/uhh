@@ -23,25 +23,46 @@ bun test             # bun test (preload: src/tsrx-preload.ts)
 
 ```
 src/
-  routes/              # TanStack Start file-based routes
-    __root.tsx         # HTML shell, global CSS import, StyleX dev wiring
-    index.tsx          # "/" page
-    api/               # server route handlers
-  App.tsrx             # main page component
-  APITester.tsrx     # example feature component
-  styles/              # StyleX style definitions (*.stylex.ts)
-    tokens.stylex.ts   # shared defineVars (colors, etc.)
-    base-ui.stylex.ts  # Base UI part styles
-  router.tsx           # router factory
-  routeTree.gen.ts     # auto-generated — do not edit
-  index.css            # minimal global CSS (@stylex; body reset)
-  vite-env.d.ts        # SVG + virtual module types for TypeScript
-vite.config.ts         # plugin order matters (see below)
+  components/
+    ui/                          # shared styled Base UI styles / wrappers
+      base-ui.stylex.ts          # StyleX for Base UI parts (promote to .tsrx as reused)
+    features/
+      api-tester/                # one folder per feature
+        APITester.tsrx
+        api-tester.stylex.ts     # co-located feature styles
+  routes/                        # TanStack Start file-based routes (thin glue)
+    __root.tsx                   # HTML shell, global CSS, StyleX dev wiring
+    index.tsx                    # "/" → imports page component
+    api/                         # server route handlers (.ts, no JSX)
+  App.tsrx                       # home page composer
+  app.stylex.ts                  # styles for App.tsrx (co-located)
+  styles/
+    tokens.stylex.ts             # design tokens (defineVars)
+    global.stylex.ts              # page-level globals only
+  router.ts                      # router factory
+  routeTree.gen.ts               # auto-generated — do not edit
+  index.css                      # minimal global CSS (@stylex; body reset)
+  vite-env.d.ts                  # SVG, .tsrx, virtual module types
+vite.config.ts                   # plugin order matters (see below)
 ```
+
+## Component organization
+
+Feature-first — not atomic design. Base UI is the atom layer; TanStack routes are pages.
+
+| Location | Purpose |
+|----------|---------|
+| `components/ui/` | Reusable styled Base UI pieces. Start as `.stylex.ts`; add `.tsrx` wrappers when logic is needed. |
+| `components/features/<name>/` | Feature UI: co-locate `.tsrx` + `.stylex.ts`. |
+| `App.tsrx` (or future `features/home/`) | Page-level composition of features. |
+| `routes/*.tsx` | Thin route definitions only — `createFileRoute` + import a component. |
+| `styles/` | Tokens and globals only — not feature styles. |
+
+When a second feature needs the same styled control, promote it from a feature into `components/ui/`.
 
 ## TSRX (`.tsrx`)
 
-Components live in `.tsrx` files. JSX and logic go inside `@{...}` statement containers:
+UI components live in `.tsrx` files. JSX and logic go inside `@{...}` statement containers:
 
 ```tsx
 import { useState } from "react";
@@ -58,6 +79,18 @@ export function MyComponent() @{
 - TSRX docs: https://tsrx.dev/llms.txt
 - Vite plugin: `@tsrx/vite-plugin-react` (configured in `vite.config.ts`).
 
+### `.tsrx` vs `.tsx`
+
+| Extension | Use for |
+|-----------|---------|
+| `.tsrx` | UI components with TSRX `@{...}` syntax |
+| `.tsx` in `routes/` | TanStack route modules (codegen requires `.ts`/`.tsx`) |
+| `.ts` | API routes, router factory, utilities |
+
+Route files cannot be `.tsrx` — TanStack Router only discovers `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`. Keep routes thin and import from `.tsrx` components.
+
+Plain `.tsx`/`.ts` files importing `.tsrx` modules need declarations in `src/vite-env.d.ts`.
+
 ## TanStack Start
 
 - Pages: `src/routes/**/*.tsx` using `createFileRoute`.
@@ -68,9 +101,11 @@ export function MyComponent() @{
 
 ## StyleX
 
-- Define styles in `src/styles/*.stylex.ts` with `stylex.create()`.
+- **Tokens / globals**: `src/styles/tokens.stylex.ts`, `src/styles/global.stylex.ts`.
+- **Feature styles**: co-located `*.stylex.ts` next to the feature component.
+- **Shared UI styles**: `src/components/ui/*.stylex.ts`.
 - Apply in components: `{...stylex.props(styles.foo)}`.
-- Shared tokens: `src/styles/tokens.stylex.ts` via `stylex.defineVars()`.
+- Use **relative imports** inside `*.stylex.ts` (the StyleX Babel plugin does not resolve `@/` aliases).
 - Keep `src/index.css` minimal (`@stylex;` directive + bare global resets only).
 
 ### Dev-only StyleX wiring (TanStack Start)
@@ -90,6 +125,7 @@ Production bundles StyleX into hashed CSS assets automatically.
 
 - Package: `@base-ui/react` — import per-component (`@base-ui/react/button`, etc.).
 - Components are **unstyled**. Style each part with StyleX via `className` / spread `{...stylex.props(...)}`.
+- Shared part styles live in `components/ui/base-ui.stylex.ts` until promoted to dedicated wrappers.
 - Use `data-*` attribute selectors in StyleX for states like `[data-highlighted]`, `[data-disabled]`.
 - Docs: https://base-ui.com/llms.txt
 - Root layout uses `isolation: isolate` (StyleX/global) and `body { position: relative }` per Base UI portal guidance.
@@ -111,18 +147,20 @@ Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React.
 ## TypeScript
 
 - Config: `tsconfig.json` with `@tsrx/typescript-plugin`.
-- Asset types: `src/vite-env.d.ts` declares `*.svg` and `virtual:stylex:runtime` (TSRX doesn't always inherit Vite ambient types for `.tsrx` files).
-- Path alias: `@/*` → `./src/*`.
+- Asset types: `src/vite-env.d.ts` declares `*.svg`, `*.tsrx`, and `virtual:stylex:runtime`.
+- Path alias: `@/*` → `./src/*` (works in `.tsrx`/`.tsx`; use **relative imports** in `*.stylex.ts` — StyleX Babel plugin does not resolve aliases).
 
 ## Do / Don't
 
 | Do | Don't |
 |----|-------|
 | `bun install`, `bun dev`, `bun run typecheck` | `npm`, `pnpm`, `yarn`, plain `tsc` |
+| Co-locate feature styles with features | Put feature styles in `styles/` |
 | Style with StyleX in `*.stylex.ts` | Add Tailwind, CSS Modules, or large CSS files |
 | Use Base UI + StyleX for UI primitives | Reach for styled libraries (MUI, Radix themes, etc.) |
+| Keep `routes/` thin | Put feature logic in route files |
 | Put routes in `src/routes/` | Create `index.html`, `frontend.tsx`, or `Bun.serve()` app entry |
-| Edit `.tsrx` components in `src/` | Convert everything to plain `.tsx` without reason |
+| Use `.tsrx` for UI components | Convert TanStack route files to `.tsrx` |
 | Commit source styles and components | Commit `.stylex/`, `.output/`, `node_modules/` |
 
 ## References

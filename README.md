@@ -24,9 +24,12 @@ bun dev          # http://localhost:3000
 
 ```
 src/
-  routes/          # TanStack Start pages and API routes
-  *.tsrx           # TSRX components
-  styles/          # StyleX styles (*.stylex.ts)
+  components/
+    ui/              # shared styled Base UI styles
+    features/        # feature folders (.tsrx + co-located .stylex.ts)
+  routes/            # TanStack Start pages and API routes (thin glue)
+  styles/            # tokens + globals only
+  App.tsrx           # home page composer
 ```
 
 ## For contributors (and agents)
