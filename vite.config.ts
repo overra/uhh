@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
 import { nitro } from "nitro/vite";
 import tsrxReact from "@tsrx/vite-plugin-react";
 import stylex from "@stylexjs/unplugin";
@@ -18,5 +19,6 @@ export default defineConfig({
     tanstackStart(),
     nitro({ preset: "bun" }),
     viteReact(),
+    babel({ presets: [reactCompilerPreset()] }),
   ],
 });

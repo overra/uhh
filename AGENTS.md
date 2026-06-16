@@ -143,10 +143,11 @@ plugins: [
   tanstackStart(),
   nitro({ preset: "bun" }),
   viteReact(),
+  babel({ presets: [reactCompilerPreset()] }),
 ];
 ```
 
-Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React.
+Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React. React Compiler runs via `@rolldown/plugin-babel` after `@vitejs/plugin-react` ([docs](https://react.dev/learn/react-compiler/installation)).
 
 ## TypeScript
 
