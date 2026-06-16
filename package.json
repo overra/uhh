@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot src/index.ts",
-    "build": "bun run build.ts",
-    "start": "NODE_ENV=production bun src/index.ts",
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "bun .output/server/index.mjs",
     "typecheck": "tsrx-tsc --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "^1.5.0",
     "@stylexjs/stylex": "^0.19.0",
+    "@tanstack/react-router": "^1.170.15",
+    "@tanstack/react-start": "^1.168.25",
     "@tsrx/react": "^0.2.32",
     "react": "^19",
     "react-dom": "^19"
@@ -19,8 +22,14 @@
     "@stylexjs/unplugin": "^0.19.0",
     "@tsrx/bun-plugin-react": "^0.1.55",
     "@tsrx/typescript-plugin": "^0.3.84",
+    "@tsrx/vite-plugin-react": "^0.0.64",
     "@types/bun": "latest",
+    "@types/node": "^25.9.3",
     "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.2",
+    "nitro": "^3.0.260610-beta",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.16"
   }
 }

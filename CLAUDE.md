@@ -1,111 +1,34 @@
 ---
-description: Use Bun instead of Node.js, npm, pnpm, or vite.
-globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
-alwaysApply: false
+description: Bun + TSRX + TanStack Start + StyleX project conventions. Read AGENTS.md for full details.
+alwaysApply: true
 ---
 
-Default to using Bun instead of Node.js.
+Read **[AGENTS.md](./AGENTS.md)** before making changes. This repo uses an unusual stack; generic React/Bun advice is often wrong here.
 
-- Use `bun <file>` instead of `node <file>` or `ts-node <file>`
-- Use `bun test` instead of `jest` or `vitest`
-- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
-- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
-- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`
-- Use `bunx <package> <command>` instead of `npx <package> <command>`
-- Bun automatically loads .env, so don't use dotenv.
+## Quick reference
 
-## APIs
+- **Runtime**: Bun. **Bundler/dev**: Vite + TanStack Start + Nitro (Bun preset). Not `Bun.serve()`.
+- **Components**: `.tsrx` files with `@{...}` blocks (`@tsrx/react`). Typecheck: `bun run typecheck` (`tsrx-tsc`).
+- **Routes**: `src/routes/` (file-based). Root shell: `src/routes/__root.tsx`.
+- **Styles**: StyleX in `src/styles/*.stylex.ts`. Base UI parts get `{...stylex.props(...)}`. Minimal `index.css` only.
+- **StyleX dev gotcha**: `/virtual:stylex.css` must be linked in `__root.tsx` head (dev only).
 
-- `Bun.serve()` supports WebSockets, HTTPS, and routes. Don't use `express`.
-- `bun:sqlite` for SQLite. Don't use `better-sqlite3`.
-- `Bun.redis` for Redis. Don't use `ioredis`.
-- `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.
-- `WebSocket` is built-in. Don't use `ws`.
-- Prefer `Bun.file` over `node:fs`'s readFile/writeFile
-- Bun.$`ls` instead of execa.
-
-## Testing
-
-Use `bun test` to run tests.
-
-```ts#index.test.ts
-import { test, expect } from "bun:test";
-
-test("hello world", () => {
-  expect(1).toBe(1);
-});
-```
-
-## Frontend
-
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
-
-Server:
-
-```ts#index.ts
-import index from "./index.html"
-
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
-```
-
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
-
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
-
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
-
-// import .css files directly and it works
-import './index.css';
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
-
-root.render(<Frontend />);
-```
-
-Then, run index.ts
+## Commands
 
 ```sh
-bun --hot ./index.ts
+bun dev              # vite dev
+bun run build        # → .output/
+bun start            # production server
+bun run typecheck    # tsrx-tsc, not tsc
+bun test             # bun:test
 ```
 
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+Use `bun install` / `bun run <script>` — not npm/yarn/pnpm.
+
+## Don't
+
+- Don't add Tailwind, `Bun.serve()` entry points, standalone `index.html`, or plain `tsc`.
+- Don't commit `.stylex/` or `.output/`.
+- Don't hand-edit `src/routeTree.gen.ts`.
+
+Full layout, plugin order, TypeScript notes, and doc links: **AGENTS.md**.

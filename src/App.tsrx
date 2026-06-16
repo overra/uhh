@@ -2,7 +2,6 @@ import { APITester } from "./APITester.tsrx";
 import * as stylex from "@stylexjs/stylex";
 import { appStyles } from "./styles/app.stylex";
 import { globalStyles } from "./styles/global.stylex";
-import "./index.css";
 
 import logo from "./logo.svg";
 import reactLogo from "./react.svg";
@@ -30,7 +29,7 @@ export function App() @{
         <span {...stylex.props(appStyles.badge)}>StyleX</span>
       </h1>
       <p>
-        Edit <code {...stylex.props(appStyles.inlineCode)}>src/App.tsrx</code> and save to test HMR
+        Edit <code {...stylex.props(appStyles.inlineCode)}>src/App.tsrx</code> and save to test HMR with TanStack Start
       </p>
       <APITester />
     </div>

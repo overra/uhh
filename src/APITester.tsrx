@@ -1,9 +1,26 @@
-import { useRef, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { Button } from "@base-ui/react/button";
+import { Input } from "@base-ui/react/input";
+import { Select } from "@base-ui/react/select";
 import * as stylex from "@stylexjs/stylex";
 import { apiTesterStyles } from "./styles/api-tester.stylex";
+import { baseUiStyles } from "./styles/base-ui.stylex";
+
+const methods = [
+  { label: "GET", value: "GET" },
+  { label: "PUT", value: "PUT" },
+] as const;
+
+function ChevronIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M11 10H5l3 3.5zm0-4H5l3-3.5z" />
+    </svg>
+  );
+}
 
 export function APITester() @{
-  const responseInputRef = useRef<HTMLTextAreaElement>(null);
+  const [response, setResponse] = useState("");
 
   const testEndpoint = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -17,34 +34,66 @@ export function APITester() @{
       const res = await fetch(url, { method });
 
       const data = await res.json();
-      responseInputRef.current!.value = JSON.stringify(data, null, 2);
+      setResponse(JSON.stringify(data, null, 2));
     } catch (error) {
-      responseInputRef.current!.value = String(error);
+      setResponse(String(error));
     }
   };
 
   <div {...stylex.props(apiTesterStyles.root)}>
     <form {...stylex.props(apiTesterStyles.endpointRow)} onSubmit={testEndpoint}>
-      <select name="method" {...stylex.props(apiTesterStyles.method)}>
-        <option value="GET">GET</option>
-        <option value="PUT">PUT</option>
-      </select>
-      <input
-        type="text"
+      <Select.Root items={methods} defaultValue="GET" name="method">
+        <Select.Trigger
+          {...stylex.props(baseUiStyles.selectTrigger)}
+          aria-label="HTTP method"
+        >
+          <Select.Value />
+          <Select.Icon {...stylex.props(baseUiStyles.selectIcon)}>
+            <ChevronIcon />
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner
+            {...stylex.props(baseUiStyles.selectPositioner)}
+            sideOffset={4}
+          >
+            <Select.Popup {...stylex.props(baseUiStyles.selectPopup)}>
+              <Select.List {...stylex.props(baseUiStyles.selectList)}>
+                {methods.map(({ label, value }) => (
+                  <Select.Item
+                    key={value}
+                    value={value}
+                    {...stylex.props(baseUiStyles.selectItem)}
+                  >
+                    <Select.ItemIndicator
+                      {...stylex.props(baseUiStyles.selectItemIndicator)}
+                    >
+                      ✓
+                    </Select.ItemIndicator>
+                    <Select.ItemText>{label}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+      <Input
         name="endpoint"
         defaultValue="/api/hello"
         placeholder="/api/hello"
-        {...stylex.props(apiTesterStyles.urlInput)}
+        {...stylex.props(baseUiStyles.input)}
       />
-      <button type="submit" {...stylex.props(apiTesterStyles.sendButton)}>
+      <Button type="submit" {...stylex.props(baseUiStyles.button)}>
         Send
-      </button>
+      </Button>
     </form>
-    <textarea
-      ref={responseInputRef}
+    <Input
       readOnly
+      value={response}
       placeholder="Response will appear here..."
-      {...stylex.props(apiTesterStyles.responseArea)}
+      render={<textarea rows={6} />}
+      {...stylex.props(baseUiStyles.textarea)}
     />
   </div>
 }

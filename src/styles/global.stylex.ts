@@ -19,6 +19,7 @@ export const globalStyles = stylex.create({
     display: "grid",
     placeItems: "center",
     position: "relative",
+    isolation: "isolate",
     boxSizing: "border-box",
   },
   bgPattern: (logoUrl: string) => ({
