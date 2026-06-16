@@ -21,6 +21,7 @@ bun run lint         # eslint
 bun run lint:fix     # eslint --fix
 bun run format       # prettier --write
 bun run format:check # prettier --check
+bun run doctor       # react-doctor health scan (see doctor.config.ts)
 ```
 
 ## Project layout
@@ -161,6 +162,13 @@ Do not reorder casually — TSRX and StyleX must run before TanStack/Vite React.
 - **Prettier** in `prettier.config.js` — `@tsrx/prettier-plugin` required for `.tsrx` files.
 - Core ESLint rules are scoped to `.ts`/`.tsx` only (TSRX AST breaks generic rules like `no-dupe-args`).
 - Generated/ignored: `src/routeTree.gen.ts`, `.output/`, `.stylex/`.
+
+## React Doctor
+
+- Run `bun run doctor` for a full health scan; use `bun run doctor -- --verbose --scope changed` before commits.
+- Config: `doctor.config.ts` — excludes build output (`.output/`) and tunes dead-code rules for StyleX + TSRX false positives.
+- CI: `.github/workflows/react-doctor.yml` (advisory on PRs and `main` pushes).
+- Agent skill: `skills/react-doctor/` (installed via `bunx react-doctor install`).
 
 ## Do / Don't
 

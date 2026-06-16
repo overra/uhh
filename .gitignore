@@ -34,3 +34,11 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# react-doctor install may copy skills into other agent dirs — keep only skills/
+.agents/
+.windsurf/
+.claude/skills/react-doctor/
+.codex/skills/react-doctor/
+.gemini/skills/react-doctor/
+.github/skills/react-doctor/
