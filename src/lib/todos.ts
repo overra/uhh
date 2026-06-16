@@ -1,14 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { Todo } from "./todo-store";
+import { createServerFn } from "@tanstack/react-start";
+import { listTodos, todoDelay, type Todo } from "./todo-store";
 
 export const todosQueryKey = ["todos"] as const;
 
+const getTodos = createServerFn({ method: "GET" }).handler(async () => {
+  await todoDelay();
+  return listTodos();
+});
+
 export async function fetchTodos(): Promise<Todo[]> {
-  const res = await fetch("/api/todos");
-  if (!res.ok) {
-    throw new Error("Failed to fetch todos");
-  }
-  return res.json();
+  return getTodos();
 }
 
 export async function createTodo(title: string): Promise<Todo> {
