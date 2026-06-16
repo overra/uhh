@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repo.
 
 ## Stack
 
-**Bun** (runtime + package manager) · **React 19** · **TSRX** (`.tsrx` components) · **TanStack Start** (SSR, file routes, API routes) · **StyleX** (CSS-in-JS) · **Base UI** (unstyled primitives)
+**Bun** (runtime + package manager) · **React 19** · **TSRX** (`.tsrx` components) · **TanStack Start** (SSR, file routes, API routes) · **TanStack Query** (server state) · **StyleX** (CSS-in-JS) · **Base UI** (unstyled primitives)
 
 Dev/build uses **Vite**, not `Bun.serve()`. Production output is served via **Nitro** (Bun preset).
 
@@ -37,16 +37,24 @@ src/
       api-tester/                # one folder per feature
         APITester.tsrx
         api-tester.stylex.ts     # co-located feature styles
+      todo-list/                 # TanStack Query demo
+        TodoList.tsrx
+        use-todo-list.ts         # hooks live in .ts when @{} gets heavy
+        todo-list.stylex.ts
+  lib/                           # query options, in-memory stores for API demos
+    todos.ts
+    todo-store.ts
   routes/                        # TanStack Start file-based routes (thin glue)
     __root.tsx                   # HTML shell, global CSS, StyleX dev wiring
     index.tsx                    # "/" → imports page component
+    todos.tsx                    # "/todos" → loader prefetch + TodoList
     api/                         # server route handlers (.ts, no JSX)
   App.tsrx                       # home page composer
   app.stylex.ts                  # styles for App.tsrx (co-located)
   styles/
     tokens.stylex.ts             # design tokens (defineVars)
     global.stylex.ts              # page-level globals only
-  router.ts                      # router factory
+  router.ts                      # router factory + QueryClient context
   routeTree.gen.ts               # auto-generated — do not edit
   index.css                      # minimal global CSS (@stylex; body reset)
   vite-env.d.ts                  # SVG, .tsrx, virtual module types
@@ -66,6 +74,16 @@ Feature-first — not atomic design. Base UI is the atom layer; TanStack routes 
 | `styles/`                               | Tokens and globals only — not feature styles.                                                     |
 
 When a second feature needs the same styled control, promote it from a feature into `components/ui/`.
+
+## TanStack Query
+
+- Packages: `@tanstack/react-query`, `@tanstack/react-router-ssr-query`.
+- `getRouter()` in `src/router.ts` creates a `QueryClient`, passes it as router `context`, and calls `setupRouterSsrQueryIntegration`.
+- `__root.tsx` uses `createRootRouteWithContext<{ queryClient: QueryClient }>()`.
+- Shared query keys/options in `src/lib/` (e.g. `todosQueryOptions()`).
+- Route loaders prefetch with `context.queryClient.ensureQueryData(...)`.
+- Put heavy `useMutation` / `useQuery` logic in plain `.ts` hooks when TSRX `@{}` blocks struggle with generics or large object literals — see `todo-list/use-todo-list.ts`.
+- Keep raw `fetch` demos (e.g. `APITester`) separate from Query-based features.
 
 ## TSRX (`.tsrx`)
 
